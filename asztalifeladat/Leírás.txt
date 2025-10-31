@@ -1,0 +1,161 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace szuneti_asztali_feladat
+{
+    class Program
+    {
+        public static List<Film> filmek = new List<Film>();
+
+        public static string csoportosit(List<Film> filmek)
+        {
+            string csoport = "";
+            foreach(Film film in filmek)
+            {
+                string allapot = film.Ev >= 2000 ? "Új" : "Régi";
+                csoport += allapot + " " + film.Cim + " " + film.Ev+" ";
+            }
+            return csoport;
+        }
+
+        public static int oscaros(List<Film> filmek)
+        {
+            int ennyi = 0;
+            foreach (Film film in filmek)
+            {
+                if (film.Oscar)
+                {
+                    ennyi++;
+                }
+            }
+            return ennyi;
+        }
+
+        public static double atlagbevetel(List<Film> filmek)
+        {
+            double alap = 0;
+            foreach (Film film in filmek)
+            {
+                alap += film.Bevetel;
+            }
+            double atlag = alap / filmek.Count;
+            return atlag;
+        }
+
+        public static bool kereses(List<Film> filmek)
+        {
+            bool igen = false;
+            Film keresett = null;
+            Console.Write("Mi a film címe:");
+            string cime = Console.ReadLine();
+            foreach(Film film in filmek)
+            {
+                if (film.Cim == cime)
+                {
+                    keresett = film;
+                }
+            }
+            while(keresett == null)
+            {
+                Console.WriteLine("Ilyen film nincs.");
+                Console.Write("Mi a film címe:");
+                string cim = Console.ReadLine();
+                foreach (Film film in filmek)
+                {
+                    if (film.Cim == cim)
+                    {
+                        keresett = film;
+                    }
+                }
+            }
+            if (keresett.Oscar)
+            {
+                igen = true;
+            }
+            
+            return igen;
+        }
+
+        public static void adat(string cim,string nemzet)
+        {
+            Console.WriteLine("A(z) {0} című film ilyen nemzetiségű:{1}",cim,nemzet);
+        }
+        static void Main(string[] args)
+        {
+            var napfeny = new Film(1, "A napfény íze", 1999, false, "magyar",5095981);
+            filmek.Add(napfeny);
+            var rettenthetetelen = new Film(2, "A rettenthetetlen", 1995, true, "amerikai",209000000);
+            filmek.Add(rettenthetetelen);
+            var pearlharbor = new Film(3, "Pearl Harbor – Égi háború", 2001, false, "amerikai",449200000);
+            filmek.Add(pearlharbor);
+            var titanic = new Film(4, "Titanic", 1997, true, "amerikai", 222300000);
+            filmek.Add(titanic);
+            var harrypotter = new Film(5, "Harry Potter és az azkabani fogoly", 2004, false, "angol",800000000);
+            filmek.Add(harrypotter);
+            Console.WriteLine("Csoportosítás évszám alapján:{0}",csoportosit(filmek));
+            Console.WriteLine("Ennyi Oscar-díjas van:{0}",oscaros(filmek));
+            Console.WriteLine("Filmek átlagos bevétele:{0} dollár", atlagbevetel(filmek));
+            adat(napfeny.Cim, napfeny.Nemzet);
+            adat(rettenthetetelen.Cim, rettenthetetelen.Nemzet);
+            adat(pearlharbor.Cim, pearlharbor.Nemzet);
+            adat(titanic.Cim, titanic.Nemzet);
+            adat(harrypotter.Cim, harrypotter.Nemzet);
+            Console.WriteLine("A keresett film kapott-e Oscar-díjat:{0}", kereses(filmek));
+            
+            Console.ReadLine();
+        }
+    }
+    public class Film
+    {
+        private int id;
+        private string cim;
+        private int ev;
+        private bool oscar;
+        private string nemzet;
+        private int bevetel;
+
+        public int Id
+        {
+            get => id;
+            set => id = (value > 0) ? value : throw new Exception(nameof(value) + "Az azonosító pozitív legyen!");
+        }
+        public string Cim
+        {
+            get => cim;
+            set => cim = (value.Length > 4) ? value : throw new Exception(nameof(value) + "A cím legalább 5 karakter hosszú legyen!");
+        }
+        public int Ev
+        {
+            get => ev;
+            set => ev = (value > 1980) ? value : throw new Exception(nameof(value) + "Az évszám nagyobb legyen, mint 1980!");
+        }
+        public bool Oscar
+        {
+            get => oscar;
+            set => oscar=value;
+        }
+        public string Nemzet
+        {
+            get => nemzet;
+            set => nemzet = (value.Length > 4) ? value : throw new Exception(nameof(value) + "A nemzet legalább 5 karakter hosszú legyen!");
+        }
+        public int Bevetel
+        {
+            get => bevetel;
+            set => bevetel = (value > 5000000) ? value : throw new Exception(nameof(value) + "A bevétel legalább 5000000 legyen!");
+        }
+        public Film(int id, string cim, int ev, bool oscar, string nemzet, int bevetel)
+        {
+            Id = id;
+            Cim = cim;
+            Ev = ev;
+            Oscar = oscar;
+            Nemzet = nemzet;
+            Bevetel = bevetel;
+        }
+    }
+
+}
